@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لعبة الأزواج">
+<meta name="theme-color" content="#0d0520">
+<link rel="manifest" id="manifestLink">
+<link rel="apple-touch-icon" id="appleIcon">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>لعبة الأزواج 💫</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0520;font-family:'Tajawal',sans-serif;direction:rtl;}
+#app{width:100%;height:100vh;position:relative;overflow:hidden;}
+.scr{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:24px 16px 40px;}
+.scr.on{display:flex;}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d) ease-in-out infinite alternate;}
+@keyframes twinkle{0%{opacity:.1;transform:scale(.8);}100%{opacity:.9;transform:scale(1.2);}}
+#sHome{background:radial-gradient(ellipse at 50% 0%,#3b0764,#1a0a2e 50%,#0d0520);justify-content:center;z-index:1;}
+.logo{font-size:32px;font-weight:900;color:#fff;text-align:center;margin-bottom:4px;animation:logoGlow 2s ease-in-out infinite alternate;}
+@keyframes logoGlow{from{text-shadow:0 0 20px rgba(192,132,252,.5);}to{text-shadow:0 0 40px rgba(192,132,252,1),0 0 80px rgba(124,58,237,.6);}}
+.logo-s{font-size:12px;color:#c084fc;letter-spacing:5px;margin-bottom:18px;text-align:center;}
+.card-s{background:rgba(255,255,255,.06);border:1px solid rgba(192,132,252,.25);border-radius:18px;padding:14px;width:100%;max-width:320px;margin-bottom:10px;backdrop-filter:blur(10px);}
+.lbl{font-size:12px;color:#c084fc;margin-bottom:8px;font-weight:600;letter-spacing:1px;}
+.inp{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(192,132,252,.3);border-radius:12px;padding:11px 14px;color:#fff;font-size:16px;font-family:'Tajawal',sans-serif;outline:none;}
+.inp:focus{border-color:#c084fc;box-shadow:0 0 12px rgba(192,132,252,.3);}
+.inp::placeholder{color:rgba(255,255,255,.25);}
+.lv-row{display:flex;gap:7px;margin-top:8px;}
+.lv-btn{flex:1;padding:10px 4px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(255,255,255,.7);font-family:'Tajawal',sans-serif;font-size:13px;cursor:pointer;text-align:center;transition:all .3s;}
+.lv-btn.on{border-color:#c084fc;background:rgba(192,132,252,.2);color:#fff;box-shadow:0 0 16px rgba(192,132,252,.4);}
+.rounds-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.rb{flex:1;min-width:40px;padding:9px 4px;border-radius:11px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(255,255,255,.7);font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-align:center;transition:all .3s;}
+.rb.on{border-color:#f0abfc;background:rgba(240,171,252,.2);color:#fff;box-shadow:0 0 14px rgba(240,171,252,.4);}
+.go-btn{width:100%;max-width:320px;margin-top:18px;padding:15px;background:linear-gradient(135deg,#7c3aed,#c026d3);border:none;border-radius:16px;color:#fff;font-size:18px;font-family:'Tajawal',sans-serif;font-weight:700;cursor:pointer;box-shadow:0 8px 32px rgba(124,58,237,.5);position:relative;z-index:1;}
+.edit-link{color:#c084fc;font-size:13px;text-decoration:underline;cursor:pointer;margin-top:12px;text-align:center;}
+#sGame{background:radial-gradient(ellipse at 50% 0%,#2d1060,#1a0a2e 60%,#0d0520);z-index:1;}
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:340px;margin-bottom:8px;margin-top:10px;}
+.sb{background:rgba(255,255,255,.07);border:1px solid rgba(192,132,252,.2);border-radius:14px;padding:8px 14px;text-align:center;min-width:88px;backdrop-filter:blur(8px);}
+.sn{font-size:11px;color:#c084fc;letter-spacing:1px;}
+.sv{font-size:24px;font-weight:900;color:#fff;text-shadow:0 0 12px rgba(192,132,252,.6);}
+.lv-badge{background:rgba(192,132,252,.15);border:1px solid rgba(192,132,252,.5);border-radius:20px;padding:4px 12px;font-size:11px;color:#c084fc;}
+.rnd{font-size:11px;color:rgba(255,255,255,.35);text-align:center;margin:4px 0;}
+.turn{font-size:15px;color:#e2d9f3;text-align:center;margin-bottom:12px;}
+.turn b{color:#f0abfc;text-shadow:0 0 10px rgba(240,171,252,.5);}
+.scene{width:130px;height:130px;perspective:700px;cursor:pointer;margin:0 auto 8px;filter:drop-shadow(0 10px 30px rgba(124,58,237,.6));}
+.cube{width:130px;height:130px;position:relative;transform-style:preserve-3d;}
+.face{position:absolute;width:130px;height:130px;border-radius:20px;background:linear-gradient(135deg,#fff,#e8e8f0);border:2.5px solid rgba(255,255,255,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;box-shadow:inset 0 0 20px rgba(0,0,0,.08);}
+.face.f1{transform:translateZ(65px);}
+.face.f2{transform:rotateY(180deg) translateZ(65px);}
+.face.f3{transform:rotateY(90deg) translateZ(65px);}
+.face.f4{transform:rotateY(-90deg) translateZ(65px);}
+.face.f5{transform:rotateX(90deg) translateZ(65px);}
+.face.f6{transform:rotateX(-90deg) translateZ(65px);}
+.face-ico{font-size:32px;margin-bottom:4px;}
+.face-txt{font-size:13px;font-weight:900;color:#2d1060;letter-spacing:1px;}
+.dice-lbl{color:#fff;font-size:15px;text-align:center;margin:10px 0;min-height:22px;font-weight:600;text-shadow:0 0 10px rgba(192,132,252,.5);}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:340px;}
+.cgrid .cc:last-child:nth-child(odd){grid-column:1/-1;}
+.cc{border-radius:14px;padding:11px 8px;text-align:center;border:2px solid transparent;opacity:.35;transition:all .4s;}
+.cc.ch{background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.3);}
+.cc.ru{background:rgba(234,88,12,.1);border-color:rgba(234,88,12,.3);}
+.cc.qu{background:rgba(2,132,199,.1);border-color:rgba(2,132,199,.3);}
+.cc.sk{background:rgba(15,118,110,.1);border-color:rgba(15,118,110,.3);}
+.cc.sr{background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.3);}
+.cc.lit{opacity:1;transform:scale(1.07);}
+.cc.lit.ch{box-shadow:0 0 24px rgba(220,38,38,.5);}
+.cc.lit.ru{box-shadow:0 0 24px rgba(234,88,12,.5);}
+.cc.lit.qu{box-shadow:0 0 24px rgba(2,132,199,.5);}
+.cc.lit.sk{box-shadow:0 0 24px rgba(15,118,110,.5);}
+.cc.lit.sr{box-shadow:0 0 24px rgba(217,119,6,.5);}
+.ci{font-size:24px;margin-bottom:3px;}
+.cn{font-size:12px;font-weight:700;color:#fff;letter-spacing:1px;}
+@keyframes pulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(192,132,252,.6);}70%{transform:scale(1.04);box-shadow:0 0 0 12px rgba(192,132,252,0);}100%{transform:scale(1);}}
+.tap-btn{display:none;margin-top:16px;width:100%;max-width:340px;padding:15px;background:linear-gradient(135deg,#7c3aed,#c026d3);border:none;border-radius:16px;color:#fff;font-size:17px;font-family:'Tajawal',sans-serif;font-weight:700;cursor:pointer;animation:pulse 1.2s infinite;box-shadow:0 6px 28px rgba(124,58,237,.5);}
+#sCard{z-index:1;}
+.card-bg-ch{background:radial-gradient(ellipse at 50% 0%,#450a0a,#1a0a2e 60%,#0d0520);}
+.card-bg-ru{background:radial-gradient(ellipse at 50% 0%,#431407,#1a0a2e 60%,#0d0520);}
+.card-bg-qu{background:radial-gradient(ellipse at 50% 0%,#0c4a6e,#1a0a2e 60%,#0d0520);}
+.card-bg-sk{background:radial-gradient(ellipse at 50% 0%,#042f2e,#1a0a2e 60%,#0d0520);}
+.card-bg-sr{background:radial-gradient(ellipse at 50% 0%,#451a03,#1a0a2e 60%,#0d0520);}
+.c-ico{font-size:60px;margin-bottom:10px;text-align:center;}
+.c-badge{border-radius:20px;padding:6px 20px;font-size:13px;letter-spacing:2px;margin-bottom:16px;font-weight:700;}
+.c-badge.ch{background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.6);color:#fca5a5;}
+.c-badge.ru{background:rgba(234,88,12,.2);border:1px solid rgba(234,88,12,.6);color:#fdba74;}
+.c-badge.qu{background:rgba(2,132,199,.2);border:1px solid rgba(2,132,199,.6);color:#7dd3fc;}
+.c-badge.sk{background:rgba(15,118,110,.2);border:1px solid rgba(15,118,110,.6);color:#6ee7b7;}
+.c-badge.sr{background:rgba(217,119,6,.2);border:1px solid rgba(217,119,6,.6);color:#fcd34d;}
+.c-box{border-radius:24px;padding:26px 20px;max-width:310px;width:100%;text-align:center;margin-bottom:20px;backdrop-filter:blur(10px);}
+.c-box.ch{background:rgba(220,38,38,.12);border:1.5px solid rgba(220,38,38,.4);box-shadow:0 8px 32px rgba(220,38,38,.2);}
+.c-box.ru{background:rgba(234,88,12,.12);border:1.5px solid rgba(234,88,12,.4);box-shadow:0 8px 32px rgba(234,88,12,.2);}
+.c-box.qu{background:rgba(2,132,199,.12);border:1.5px solid rgba(2,132,199,.4);box-shadow:0 8px 32px rgba(2,132,199,.2);}
+.c-box.sk{background:rgba(15,118,110,.12);border:1.5px solid rgba(15,118,110,.4);box-shadow:0 8px 32px rgba(15,118,110,.2);}
+.c-box.sr{background:rgba(217,119,6,.12);border:1.5px solid rgba(217,119,6,.4);box-shadow:0 8px 32px rgba(217,119,6,.2);}
+.c-txt{font-size:18px;color:#fff;line-height:1.9;font-weight:500;}
+.ab-row{display:flex;gap:10px;width:100%;max-width:310px;margin-bottom:10px;}
+.ab{flex:1;padding:14px 8px;border-radius:16px;border:none;font-family:'Tajawal',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;}
+.ab.done{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 6px 20px rgba(22,163,74,.4);}
+.ab.fail{background:rgba(220,38,38,.15);border:1.5px solid rgba(220,38,38,.4);color:#fca5a5;}
+.nxt{width:100%;max-width:310px;padding:14px;background:linear-gradient(135deg,#7c3aed,#6d28d9);border:none;border-radius:16px;color:#fff;font-size:16px;font-family:'Tajawal',sans-serif;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(124,58,237,.4);}
+#sResult{background:radial-gradient(ellipse at 50% 30%,#3b0764,#1a0a2e 60%,#0d0520);z-index:1;}
+.w-crown{font-size:72px;text-align:center;margin-bottom:8px;animation:float 2s ease-in-out infinite alternate;}
+@keyframes float{from{transform:translateY(0);}to{transform:translateY(-10px);}}
+.w-sub{font-size:12px;color:#c084fc;letter-spacing:4px;text-align:center;}
+.w-name{font-size:36px;font-weight:900;color:#fff;text-align:center;margin:8px 0 22px;text-shadow:0 0 30px rgba(192,132,252,.8);}
+.f-row{display:flex;gap:14px;margin-bottom:22px;}
+.fsc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 24px;text-align:center;}
+.fsc.w{border:2px solid #c084fc;background:rgba(192,132,252,.12);box-shadow:0 0 24px rgba(192,132,252,.3);}
+.prz{font-size:14px;color:#c084fc;margin-bottom:20px;text-align:center;}
+.re-btn{background:linear-gradient(135deg,#7c3aed,#c026d3);border:none;border-radius:16px;padding:14px 36px;color:#fff;font-size:17px;font-family:'Tajawal',sans-serif;font-weight:700;cursor:pointer;margin-bottom:12px;}
+/* EDITOR */
+#sEdit{background:radial-gradient(ellipse at 50% 0%,#1e1040,#0d0520);z-index:1;}
+.edit-title{font-size:20px;font-weight:900;color:#fff;margin-bottom:4px;text-align:center;}
+.edit-sub{font-size:12px;color:#c084fc;margin-bottom:16px;text-align:center;letter-spacing:2px;}
+.etabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;width:100%;max-width:340px;}
+.etab{padding:7px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-family:'Tajawal',sans-serif;font-size:12px;cursor:pointer;transition:all .3s;}
+.etab.on{border-color:#c084fc;background:rgba(192,132,252,.2);color:#fff;}
+.elv-row{display:flex;gap:6px;margin-bottom:14px;width:100%;max-width:340px;}
+.elvbtn{flex:1;padding:8px;border-radius:10px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(255,255,255,.6);font-family:'Tajawal',sans-serif;font-size:13px;cursor:pointer;text-align:center;transition:all .3s;}
+.elvbtn.on{border-color:#f0abfc;background:rgba(240,171,252,.15);color:#fff;}
+.card-list{width:100%;max-width:340px;margin-bottom:12px;}
+.card-item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.card-item-txt{flex:1;color:#fff;font-size:14px;line-height:1.5;}
+.del-btn{background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.4);border-radius:8px;padding:6px 10px;color:#fca5a5;font-size:12px;cursor:pointer;white-space:nowrap;}
+.add-area{width:100%;max-width:340px;margin-bottom:12px;}
+.add-inp{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(192,132,252,.3);border-radius:12px;padding:11px 14px;color:#fff;font-size:15px;font-family:'Tajawal',sans-serif;outline:none;margin-bottom:8px;resize:none;min-height:70px;}
+.add-btn{width:100%;padding:12px;background:linear-gradient(135deg,#7c3aed,#c026d3);border:none;border-radius:12px;color:#fff;font-size:15px;font-family:'Tajawal',sans-serif;font-weight:700;cursor:pointer;}
+.back-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 24px;color:#fff;font-size:15px;font-family:'Tajawal',sans-serif;cursor:pointer;margin-top:6px;}
+#fireCanvas{position:fixed;top:0;left:0;width:100%;height:100%;display:none;z-index:999;pointer-events:none;}
+#confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;display:none;z-index:997;pointer-events:none;}
+
+
+</style>
+</head>
+<body>
+<div id="app">
+<div class="stars" id="stars"></div>
+
+<!-- HOME -->
+<div id="sHome" class="scr on">
+  <div class="logo">💫 لعبة الأزواج</div>
+  <div class="logo-s">تجديد • حميمية • متعة</div>
+  <div class="card-s"><div class="lbl">👤 اسم الزوج</div><input class="inp" id="p1n" placeholder="اكتب اسمك..."/></div>
+  <div class="card-s"><div class="lbl">👤 اسم الزوجة</div><input class="inp" id="p2n" placeholder="اكتب اسمك..."/></div>
+  <div class="card-s">
+    <div class="lbl">🎯 اختر المستوى</div>
+    <div class="lv-row">
+      <div class="lv-btn on" onclick="setLv(1,this)">🌸 خفيف</div>
+      <div class="lv-btn" onclick="setLv(2,this)">🔥 جريء</div>
+      <div class="lv-btn" onclick="setLv(3,this)">💥 جامح</div>
+    </div>
+  </div>
+  <div class="card-s">
+    <div class="lbl">🔄 عدد الجولات</div>
+    <div class="rounds-row">
+      <div class="rb" onclick="setRounds(6,this)">٦</div>
+      <div class="rb" onclick="setRounds(10,this)">١٠</div>
+      <div class="rb on" onclick="setRounds(14,this)">١٤</div>
+      <div class="rb" onclick="setRounds(20,this)">٢٠</div>
+      <div class="rb" onclick="setRounds(30,this)">٣٠</div>
+    </div>
+  </div>
+  <div class="card-s"><div class="lbl">🏆 جائزة الفائز</div><input class="inp" id="prz" placeholder="مثال: 100 ريال أو طلب خاص..."/></div>
+  <div class="card-s">
+
+  </div>
+  <button class="go-btn" onclick="startGame()">🎲 ابدأ اللعبة</button>
+
+  <div class="edit-link" onclick="show('sEdit')">✏️ تعديل البطاقات وإضافة أحكام جديدة</div>
+</div>
+
+<!-- GAME -->
+<div id="sGame" class="scr">
+  <div class="topbar">
+    <div class="sb"><div class="sn" id="n1">لاعب</div><div class="sv" id="s1">0</div></div>
+    <div class="lv-badge" id="lvb">المستوى ١</div>
+    <div class="sb"><div class="sn" id="n2">لاعب</div><div class="sv" id="s2">0</div></div>
+  </div>
+  <div class="rnd" id="rnd">الجولة ١ من ١٤</div>
+  <div class="turn">دور: <b id="trn">-</b></div>
+  <div class="scene" onclick="roll()">
+    <div class="cube" id="cube">
+      <div class="face f1"><div class="face-ico">🔥</div><div class="face-txt">تحدي</div></div>
+      <div class="face f2"><div class="face-ico">👗</div><div class="face-txt">اقلع</div></div>
+      <div class="face f3"><div class="face-ico">💬</div><div class="face-txt">سؤال</div></div>
+      <div class="face f4"><div class="face-ico">⏭️</div><div class="face-txt">تخطي</div></div>
+      <div class="face f5"><div class="face-ico">💎</div><div class="face-txt">صراحة</div></div>
+      <div class="face f6"><div class="face-ico">🔥</div><div class="face-txt">تحدي</div></div>
+    </div>
+  </div>
+  <div class="dice-lbl" id="dlbl">اضغط على النرد 🎲</div>
+  <div class="cgrid">
+    <div class="cc ch" id="c0"><div class="ci">🔥</div><div class="cn">تحدي</div></div>
+    <div class="cc ru" id="c1"><div class="ci">👗</div><div class="cn">اقلع</div></div>
+    <div class="cc qu" id="c2"><div class="ci">💬</div><div class="cn">سؤال</div></div>
+    <div class="cc sk" id="c3"><div class="ci">⏭️</div><div class="cn">تخطي</div></div>
+    <div class="cc sr" id="c4"><div class="ci">💎</div><div class="cn">صراحة</div></div>
+  </div>
+  <button class="tap-btn" id="tapBtn" onclick="tapToGo()">✨ اضغط للمتابعة ←</button>
+</div>
+
+<!-- CARD -->
+<div id="sCard" class="scr">
+  <div class="c-ico" id="cico">🔥</div>
+  <div class="c-badge ch" id="cbadge">تحدي</div>
+  <div class="c-box ch" id="cbox"><div class="c-txt" id="ctxt"></div></div>
+  <div class="ab-row" id="abrow">
+    <button class="ab done" id="btnDone" onclick="done()">✅ نفّذ (+3)</button>
+    <button class="ab fail" id="btnFail" onclick="fail()">❌ رفض (-1)</button>
+  </div>
+  <button class="nxt" id="nxtbtn" style="display:none" onclick="next()">التالي ←</button>
+</div>
+
+<!-- RESULT -->
+<div id="sResult" class="scr">
+  <div class="w-crown">🏆</div>
+  <div class="w-sub">الفائز بلعبة الأزواج</div>
+  <div class="w-name" id="wn">-</div>
+  <div class="f-row" id="frow"></div>
+  <div class="prz" id="pz"></div>
+  <button class="re-btn" onclick="show('sHome')">🔄 العب مجدداً</button>
+  <button class="re-btn" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);" onclick="show('sEdit')">✏️ تعديل البطاقات</button>
+</div>
+
+<!-- EDITOR -->
+<div id="sEdit" class="scr">
+  <div class="edit-title">✏️ محرر البطاقات</div>
+  <div class="edit-sub">أضف وعدّل واحذف بطاقاتك</div>
+  <div class="etabs" id="etabs">
+    <div class="etab on" onclick="setEcat('ch',this)">🔥 تحدي</div>
+    <div class="etab" onclick="setEcat('ru',this)">👗 اقلع</div>
+    <div class="etab" onclick="setEcat('qu',this)">💬 سؤال</div>
+    <div class="etab" onclick="setEcat('sr',this)">💎 صراحة</div>
+  </div>
+  <div class="elv-row">
+    <div class="elvbtn on" onclick="setElv(1,this)">🌸 خفيف</div>
+    <div class="elvbtn" onclick="setElv(2,this)">🔥 جريء</div>
+    <div class="elvbtn" onclick="setElv(3,this)">💥 جامح</div>
+  </div>
+  <div class="card-list" id="cardList"></div>
+  <div class="add-area">
+    <div class="lbl">➕ أضف بطاقة جديدة</div>
+    <textarea class="add-inp" id="newCard" placeholder="اكتب البطاقة الجديدة هنا..."></textarea>
+    <button class="add-btn" onclick="addCard()">➕ أضف البطاقة</button>
+  </div>
+  <button class="back-btn" onclick="show('sHome')">← رجوع للرئيسية</button>
+</div>
+
+
+</div>
+
+<canvas id="fireCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+// STARS
+const starsEl=document.getElementById('stars');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()*2.5+0.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${1.5+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+  starsEl.appendChild(s);
+}
+
+// ===== CARDS DATA =====
+const CARDS={
+  1:{
+    ch:[
+      "قبّل شريكك في رقبته ببطء لمدة ٣٠ ثانية 💋",
+      "دلّك جسد شريكك بالكامل لمدة ٣ دقائق 💆",
+      "همس في أذنه بأكثر شيء تشتهيه منه الآن 🔥",
+      "قبّله في مكان مفاجئ من اختيارك 😈",
+      "احضنه من الخلف وابق هكذا دقيقة كاملة 💜",
+      "انظر في عينيه وأخبره بما تريده منه بالتفصيل 👀",
+      "العب بشعره ببطء وأخبره بما يثيرك فيه 🌙",
+      "اجلس في حضنه وأخبره بأكثر شيء يجذبك فيه 😏",
+      "قبّل يده ببطء وأخبره بشيء يثيرك فيه 💋",
+      "دلّك كتفيه وأخبره بأكثر لحظة اشتقت إليه فيها 💆",
+      "العب بأصابعه ببطء مع نظرة مثيرة في عينيه 👁️",
+      "اقترب منه ببطء وأخبره بنبضات قلبك حين يلمسك 💓",
+      "ضع رأسك على صدره واطلب منه أن يحضنك بقوة 🤗",
+      "قبّل جبهته ثم أنفه ثم شفتيه ببطء شديد 💋",
+      "اجلس أمامه وصف له كيف تشعر حين ينظر إليك 🔥",
+      "امسك وجهه بيديك وقبّله قبلة طويلة عميقة 💜",
+      "اطلب منه أن يحضنك من الخلف ولا يتركك دقيقتين 🤗",
+      "اكتب على جلده بإصبعك جملة تثيره ويخمّنها 😏",
+      "أخبره بأجمل شيء يجعل رغبتك تشتعل فيه 🔥",
+      "اطلب منه أن يقبّلك في المكان الذي تحبه أكثر 💋"
+    ],
+    ru:[
+      "اخلع حذاءك الآن 👟",
+      "اخلع جواربك 🧦",
+      "اخلع ساعتك أو إكسسوار واحد ⌚",
+      "اخلع معطفك أو جاكيتك 🧥",
+      "اخلع حزامك 👔",
+      "اخلع قبعتك أو غطاء رأسك 🧢",
+      "اخلع خاتمك أو سوارك 💍",
+      "اخلع ربطة عنقك إن وجدت 👔"
+    ],
+    qu:[
+      "ما المكان الذي تتمنى أن يلمسك شريكك فيه أكثر؟ 🔥",
+      "ما الشيء الذي يثيرك فيه فوراً دون مقدمات؟ ⚡",
+      "صف اللحظة التي أحسست فيها برغبة أكبر نحوه؟ 🌙",
+      "ما الذي تتمنى أن يفاجئك به شريكك الليلة؟ 😈",
+      "ما أكثر شيء يجذبك في جسد شريكك؟ 💋",
+      "هل سبق أن تخيّلت سيناريو معه لم تخبره به؟ 💭",
+      "ما أكثر كلمة يقولها تشعل رغبتك فوراً؟ 🔥",
+      "أي وقت من اليوم تشعر فيه برغبة أكبر نحوه؟ 🌙",
+      "ما الذي يجعل قبلته مختلفة عن أي شيء آخر؟ 💋",
+      "ما الشيء الصغير الذي يفعله ويجنّنك دون أن يعلم؟ 😏",
+      "صف بجملة واحدة كيف يشعرك حين يحضنك؟ 💜",
+      "ما اللحظة التي تتمنى أن تعيشها معه مجدداً؟ 🌟",
+      "ما الرائحة أو اللمسة التي تذكّرك به فوراً؟ 🌸",
+      "ما الشيء الذي يفعله ويجعلك تبتسم بلا سبب؟ 😊",
+      "كيف تصف شعورك حين يكون قريباً منك جداً؟ ❤️"
+    ],
+    sk:[
+      "محظوظ! احصل على نقطة هدية 🎁",
+      "الأقدار في صفك، تخطَّ بأمان ⏭️",
+      "استراحة مدفوعة! نقطة إضافية 🌟",
+      "النجوم تبتسم لك، نقطة مجانية ✨",
+      "دورك القادم أقوى، تخطَّ الآن 🚀"
+    ],
+    sr:[
+      "أخبر شريكك بالمكان الذي تحب أن يلمسك فيه أكثر 🔥",
+      "اعترف بأول شيء خطر ببالك حين رأيته اليوم 👀",
+      "صارحه بما تتمناه منه الليلة دون خجل 🌙",
+      "أخبره بالشيء الذي يشعل رغبتك فيه فوراً ⚡",
+      "قل له ما كنت تتمنى أن يفعله البارحة 💋",
+      "اعترف بأول شيء أعجبك فيه حين التقيتما 👁️",
+      "صارحه بالحلم الذي رأيته عنه ولم تخبره 🌙",
+      "أخبره بالشيء الذي تتمنى أن يفعله أكثر 🔑",
+      "اعترف بلحظة أحببته فيها أكثر من أي وقت 💜",
+      "صارحه بشيء تخجل من طلبه لكنك تتوق إليه 😶",
+      "أخبره كيف يشعرك حين ينظر إليك بتلك الطريقة 🔥",
+      "قل له ما الذي تفكر فيه حين تراه نائماً 🌙",
+      "اعترف بالشيء الصغير الذي يجعلك تقع فيه من جديد 💫",
+      "صارحه بما كنت تتمنى أن يحدث في أول لقاء بينكما 🌹",
+      "أخبره بأكثر لحظة اشتقت فيها إلى لمسته 💜"
+    ]
+  },
+  2:{
+    ch:[
+      "قبّل شريكك بعمق لمدة دقيقة كاملة دون توقف 💋",
+      "دلّك جسده في الأماكن التي تعرف أنها تثيره 🔥",
+      "اخلع قطعة من ملابسه ببطء بيدك 😈",
+      "أخبره بالتفصيل ما تريد أن تفعله به الآن 🌙",
+      "العب بشعره وقبّل رقبته وأذنه ببطء 💜",
+      "ارقص معه بإيحاء واجعله يشعر برغبتك 💃",
+      "ضعه على السرير وقبّله في أماكن اختيارك 😏",
+      "اسأله عن أكثر شيء يريده منك الآن ونفّذه 🔑",
+      "قبّل جسده ببطء من رقبته حتى كتفيه 💋",
+      "اطلب منه أن يغمض عينيه ودلّكه بطريقتك الخاصة 😈",
+      "اجلس على حضنه وأخبره بأكثر شيء تريده منه 🔥",
+      "اسحبه برفق وقبّله قبلة طويلة في المكان الذي يحبه 💋",
+      "أخبره بأجرأ فكرة راودتك عنه اليوم ونفّذاها 😏",
+      "اطلب منه أن يدلّك جسدك بطريقته الخاصة 💆",
+      "أمسك يديه واجعله يلمس الأماكن التي تريد 🔥",
+      "قبّل أذنه وأخبره بأكثر شيء يثيرك في جسده 😈",
+      "اجعله يغمض عينيه واقترب منه ببطء شديد 🌙",
+      "أخبره بالوضع الذي تفضّله أكثر ولماذا بالتفصيل 💥",
+      "اطلب منه أن يفعل الشيء الذي تعرف أنه يثيرك 🔑",
+      "أمسك وجهه وانظر في عينيه وأخبره بأعمق رغبة لديك 💜"
+    ],
+    ru:[
+      "اخلع قميصك أو بلوزتك 👕",
+      "اخلع بنطالك أو تنورتك 👖",
+      "اخلع أي قطعة من اختيار شريكك 😏",
+      "اخلع ربطة عنقك أو وشاحك 🧣",
+      "اخلع جاكيتك أو سترتك الداخلية 🧥",
+      "اخلع أي قطعتين معاً من اختيارك 💥",
+      "اخلع القطعة التي يختارها شريكك بعينيه 😈",
+      "اخلع ما يطلبه منك شريكك الآن 🔥"
+    ],
+    qu:[
+      "ما الوضع الذي تفضّله أكثر مع شريكك ولماذا؟ 🔥",
+      "أخبره بالشيء الوحيد الذي لو فعله يُجنّنك تماماً 😈",
+      "ما الفانتازيا التي تريد تحقيقها معه ولم تجرؤ؟ 🌙",
+      "كيف تريد أن تبدأ شريكك ليلتكما الليلة؟ 💋",
+      "ما الشيء الذي تتمنى أن تجرّباه معاً لأول مرة؟ 🆕",
+      "أين المكان الأكثر إثارة الذي تتمنى أن تكونا فيه؟ 🗺️",
+      "ما أجرأ شيء فكّرت فيه عن شريكك ولم تخبره؟ 💭",
+      "صف بالتفصيل كيف تريد أن تبدأ ليلتكما 🌙",
+      "ما الشيء الذي تتمنى أن يفعله معك دون أن تطلب؟ 😏",
+      "ما أكثر وضع جسدي يثيرك معه وتتوق إليه؟ 🔥",
+      "هل هناك مكان جديد تتمنى أن تجرّبا فيه الحميمية؟ 🗺️",
+      "ما الكلمات التي تريده أن يقولها لك أثناء الحميمية؟ 💬",
+      "صف شريكك في أكثر لحظة وجدته فيها مثيراً لا تُقاوم 🔥",
+      "ما الذي يجعل ليلة معه استثنائية تماماً؟ 🌟",
+      "ما الشيء الذي تتمنى أن يطول أكثر في علاقتكما؟ ⏳",
+      "أخبره بأكثر شيء حميمي تتوق إلى تكراره 💋"
+    ],
+    sk:[
+      "نقطة مجانية لك ✨",
+      "حظك عالٍ الليلة 🌟",
+      "تخطَّ وخذ نقطة مجاناً 🎁",
+      "القدر يحميك، نقطة إضافية 🍀",
+      "استراحة ذكية، نقطة لك 🎯"
+    ],
+    sr:[
+      "صارحه بالفانتازيا التي تراودك وتخجل من ذكرها 🔥",
+      "اعترف بأكثر شيء يُجنّنك في جسده دون خجل 💋",
+      "أخبره بالوضع الذي تحلم بتجربته معه 🌙",
+      "صارحه بما تريده منه بالضبط الليلة بكل تفاصيله 😈",
+      "اكشف عن أكثر شيء حميمي تتوق لتجربته معه 🔑",
+      "أخبره بالشيء الذي تخجل من طلبه لكنك تشتهيه 🫦",
+      "صارحه بأكثر مكان في جسده يجذبك ويثيرك 🔥",
+      "اعترف بالوقت الذي تريد فيه الحميمية أكثر 🌙",
+      "أخبره بالكلمات التي تريده أن يقولها لك 💬",
+      "صارحه بأكثر لحظة أحسست فيها برغبة لا تُقاوم نحوه 💥",
+      "اكشف عن الفانتازيا التي تراودك منذ مدة طويلة 🔐",
+      "أخبره بالشيء الحميمي الذي يجعلك تريده أكثر 😏",
+      "صارحه بما تتمناه في الليالي التي لا تنامان فيها 🌙",
+      "اعترف بالتفصيل عن أكثر ليلة حميمية لا تنساها معه 💜",
+      "أخبره بما تتمناه أن يتغير أو يُضاف في علاقتكما 🔑"
+    ]
+  },
+  3:{
+    ch:[
+      "نفّذ أكثر فانتازيا حميمية تراودك مع شريكك الآن 🔥",
+      "اقترح عليه وضعاً جديداً كلياً وجرّباه الآن 💥",
+      "أخبره بأكثر رغبة سرية لديك ونفّذاها معاً 🔐",
+      "اجعل شريكك يفعل الشيء الذي طالما أردته منه 😈",
+      "جرّبا معاً شيئاً لم تجرّباه أبداً من قبل الليلة 🆕",
+      "اقترح لعبة دور بينكما واجعلها مثيرة تماماً 🎭",
+      "أخبره بأجرأ رغبة لديك ونفّذاها دون تردد 🔓",
+      "صف كيف كانت مخيلتك الجنسية مع شريكك قبل اول علاقه وهل كانت كما تخيلت 🗺️",
+      "اختر أكثر مكان مثير وجرّبا فيه شيئاً جديداً 🗺️",
+      "أطلق العنان لرغباتك واجعل شريكك يفاجأ بك الليلة 🔥",
+      "اقترح شيئاً جريئاً لم تجرؤ على اقتراحه من قبل 💡",
+      "أغمض عينى شريكك والعق اكثر شئ يثيرك 🌙",
+      "اجعل الليلة مختلفة تماماً بفكرة جديدة لم تجرّباها 🌙",
+      "اطلب من شريكك أن يحقق لك أكثر فانتازيا بمخيّلتك 😈",
+      "أطلق لرغباتك العنان واطلب من شريكك فعل شئ لم تفعلاه من قبلً 🔓",
+      "العق عضو شريكك ثم ادخل لسانك داخل فمه بعد اللعق 💥",
+      "امسك وجه شريكك وقبله باثاره مع ادخال لسانك داخل فمه 🎯",
+      "اقترح لعبة حميمية جديدة من خيالك وطبّقاها 🎯",
+      "أخبره بأكثر شيء تريد أن تجرّبه ونفّذاه الآن 💥",
+      "اجعل شريكك يفقد عقله من خلال شيء لم تفعله معه قبل 🔥",
+      "اضرب برفق على اكثر مكان فى جسد شريكك  🌙",
+      "أطلق لرغباتك العنان واجعل الليلة لا تُنسى تماماً 🔓",
+      "تصرف كأنك عاهره/تصرف كأنك نسوانجى🔓",
+      "فاجاء شريكك بصوره لك عارية خارج عن المالوف 🗺️",
+     "للزوج: ادخل اصبعك فى مؤخرة شريكك وداعبه لمده دقيقه/ للزوجه: العقى عضو شريكك لمدة دقيقة 🗺️",
+      "اقترح شيئاً يخرج عن المألوف كلياً واجعله يقبل 😏",
+      "فاجأ شريكك باكثر شئ يتمناه منك لاول مره  💎",
+      "انده على شريكك باكثر لقب يثيره 😈",
+      "ادخل العضو فى الفرج  لمده دقيقتان بالوضع المفضل لدى شريكك 😈",
+      "تمدد على ظهرك والعب فى عضوك لمدة دقيقه بطريقه مثيره 💎",
+      "طبقا وضعية 69 لمدة دقيقه 🌙",
+      "صور نفسك مقطع فيديو وانت تلعق عضو شريكك دون خلع ملابس وانت مغمض العينين لمدة دقيقه 🌙",
+      "نفّذ الفانتازيا التي تراودك منذ أمد بعيد الآن 🌙",
+      "اجعل شريكك يكتشف جانباً جديداً فيك الليلة 💎",
+      "أطلق أكثر رغبة كامنة لديك واجعل الليلة استثنائية 🔐"
+    ],
+    ru:[
+      "اخلع أي قطعة تختارها أنت 🔥",
+      "اخلع قطعة من اختيار شريكك دون نقاش 😈",
+      "اخلع قطعتين دفعة واحدة الآن 💥",
+      "اخلع ما تبقى لديك من الملابس 🔓",
+      "اخلع ما يطلبه شريكك أياً كان 😈",
+      "اخلع ثلاث قطع متتالية الآن 💥",
+      "اخلع كل شيء ما عدا قطعة واحدة 🔥",
+      "اخلع ما عليك ببطء شديد أمام شريكك 🌙"
+    ],
+    qu:[
+      "ما الشيء الذي لو فعله شريكك الآن يُجنّنك تماماً؟ 🔥",
+      "صف بالتفصيل ما تريده من شريكك هذه الليلة 😈",
+      "ما أكثر فانتازيا جريئة تريد تحقيقها معه؟ 💥",
+      "هل هناك شيء لم تجرّباه تتوق إليه بشدة؟ 🆕",
+      "ما الحد الذي تريد تجاوزه معه الليلة؟ 🔓",
+      "أخبره بالسيناريو الكامل لليلة أحلامك بكل تفاصيله 🌙",
+      "ما الشيء الأكثر جرأة الذي تتمنى أن تطلبه ولم تجرؤ؟ 💎",
+      "صف الليلة المثالية معه دون أي قيود أو حدود 🔥",
+      "ما هو اكثر لقب يثيرك عند مناداة شريكك لك به 🔓",
+      "ما الذي تريد أن تجرّبه معه ولو مرة واحدة في حياتك؟ 🌟",
+      "ما أكثر وضع حميمي تتوق إليه ولم تجرّباه بعد؟ 💥",
+      "هل لديك فانتازيا سرية لم تخبر أحداً بها قط؟ 🔐",
+      "ما الشيء الذي يجعل شريكك لا يُقاوم في نظرك؟ 🔥",
+      "ما الشئ الذى تريد تغييره فى شريكك 💎",
+      "ما الشئ الذى تريد تغييره فى نفسك وكيف 💎",
+      "صف أجرأ مشهد تتخيله بينكما ولم يحدث بعد 😈",
+      "ما الحد الأقصى للجرأة الذي أنت مستعد له الليلة؟ 🔓",
+      "أخبره بما لم تجرؤ على قوله طوال علاقتكما 💎",
+      "ما الشيء الذي لو حدث الليلة لجعل الليلة لا تُنسى؟ 🌙"
+    ],
+    sk:[
+      "تخطَّ هذه المرة، القادمة لا مفر 🔥",
+      "محظوظ جداً! ✨",
+      "نجوت هذه المرة 😏",
+      "القدر رحيم بك اليوم 🍀",
+      "نقطة مجانية والقادمة أقوى 🎯"
+    ],
+    sr:[
+      "صارحه بأجرأ خيال حميمي يراودك كل يوم دون خجل 🔥",
+      "اعترف بالشيء الوحيد الذي لم تجرؤ على طلبه أبداً 🔐",
+      "أخبره بالفانتازيا الأكثر جرأة في مخيّلتك بالتفصيل 💥",
+      "صارحه بما تريده بالضبط دون أي مواربة أو خجل 😈",
+      "اكشف عن أسرار رغباتك الحميمة كلها دون استثناء 🔓",
+      "أخبره بالحد الذي لم تتجاوزه وتريد تجاوزه الليلة 💎",
+      "صارحه بالفانتازيا التي تخجل من مجرد التفكير بها 🔥",
+      "اعترف بأكثر لحظة شعرت فيها برغبة لا يمكن كبتها 💥",
+      "أخبره بكل شيء تريده منه بلا استثناء الليلة 🔐",
+      "صارحه بما تتمناه في أعمق لحظات حميميتكما 🌙",
+      "اكشف عن الرغبة الأكثر جنوناً التي تكبتها بداخلك 😈",
+      "أخبره بالشيء الذي لو علمه لفُتن بك أكثر بكثير 💜",
+      "صارحه بما تتمناه ألا تنتهي منه الليلة أبداً 🌙",
+      "اعترف بكل شيء كنت تتمنى أن تقوله ولم تجرؤ قط 🔓",
+      "أخبره بالسر الأعمق الذي تحتفظ به بخصوص علاقتكما 🔐"
+    ]
+  }
+};
+
+const ico={ch:'🔥',ru:'👗',qu:'💬',sk:'⏭️',sr:'💎'};
+const nm={ch:'تحدي',ru:'اقلع',qu:'سؤال',sk:'تخطي',sr:'صراحة'};
+const cats=['ch','ru','qu','sk','sr'];
+const fmap=['ch','ru','qu','sk','sr','ch'];
+const faceRot=[{x:0,y:0},{x:0,y:180},{x:0,y:-90},{x:0,y:90},{x:-90,y:0},{x:90,y:0}];
+
+let G={p1:'الزوج',p2:'الزوجة',s1:0,s2:0,lv:1,prize:'',turn:1,round:1,total:14,rolling:false,cat:'ch'};
+let rx=0,ry=0;
+
+// Track used cards to avoid repetition
+let usedCards={ch:[],ru:[],qu:[],sk:[],sr:[]};
+
+function getRandom(cat){
+  const pool=CARDS[G.lv][cat];
+  let avail=pool.filter((_,i)=>!usedCards[cat].includes(i));
+  if(avail.length===0){usedCards[cat]=[];avail=pool;}
+  const idx=pool.indexOf(avail[Math.floor(Math.random()*avail.length)]);
+  usedCards[cat].push(idx);
+  return pool[idx];
+}
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+function setLv(l,el){G.lv=l;document.querySelectorAll('.lv-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function setRounds(n,el){G.total=n;document.querySelectorAll('.rb').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+
+function startGame(){
+  G.p1=document.getElementById('p1n').value.trim()||'الزوج';
+  G.p2=document.getElementById('p2n').value.trim()||'الزوجة';
+  G.prize=document.getElementById('prz').value.trim()||'جائزة الفائز';
+  G.s1=0;G.s2=0;G.turn=1;G.round=1;G.rolling=false;
+  usedCards={ch:[],ru:[],qu:[],sk:[],sr:[]};
+  refresh();show('sGame');
+}
+
+function refresh(){
+  document.getElementById('n1').textContent=G.p1;
+  document.getElementById('n2').textContent=G.p2;
+  document.getElementById('s1').textContent=G.s1;
+  document.getElementById('s2').textContent=G.s2;
+  document.getElementById('lvb').textContent='المستوى '+['١','٢','٣'][G.lv-1];
+  document.getElementById('rnd').textContent='الجولة '+G.round+' من '+G.total;
+  document.getElementById('trn').textContent=G.turn===1?G.p1:G.p2;
+  document.getElementById('dlbl').textContent='اضغط على النرد 🎲';
+  cats.forEach((_,i)=>document.getElementById('c'+i).classList.remove('lit'));
+  document.getElementById('tapBtn').style.display='none';
+  G.rolling=false;
+}
+
+const cube=document.getElementById('cube');
+function roll(){
+  if(G.rolling)return;
+  G.rolling=true;
+  document.getElementById('tapBtn').style.display='none';
+  document.getElementById('dlbl').textContent='🎲 يلف...';
+  cats.forEach((_,i)=>document.getElementById('c'+i).classList.remove('lit'));
+  let t=0,dur=2000,dt=1000/60,ax=rx,ay=ry;
+  let vx=(Math.random()>.5?1:-1)*(10+Math.random()*10);
+  let vy=(Math.random()>.5?1:-1)*(12+Math.random()*12);
+  const id=setInterval(()=>{
+    t+=dt;
+    const e=Math.max(0,1-(t/dur)*(t/dur));
+    ax+=vx*e;ay+=vy*e;
+    cube.style.transition='none';
+    cube.style.transform='rotateX('+ax+'deg) rotateY('+ay+'deg)';
+    if(t>=dur){
+      clearInterval(id);
+      const ch=Math.floor(Math.random()*6);
+      rx=faceRot[ch].x;ry=faceRot[ch].y;
+      cube.style.transition='transform 0.5s cubic-bezier(.22,.61,.36,1)';
+      cube.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';
+      G.cat=fmap[ch];
+      document.getElementById('dlbl').textContent=ico[G.cat]+' '+nm[G.cat];
+      document.getElementById('c'+cats.indexOf(G.cat)).classList.add('lit');
+      setTimeout(()=>{document.getElementById('tapBtn').style.display='block';},600);
+    }
+  },dt);
+}
+
+function tapToGo(){document.getElementById('tapBtn').style.display='none';startFire();}
+
+// FIRE
+const fcv=document.getElementById('fireCanvas'),fcx=fcv.getContext('2d');
+let fpts=[],fstart=0;
+function resizeF(){fcv.width=window.innerWidth;fcv.height=window.innerHeight;}
+resizeF();window.addEventListener('resize',resizeF);
+function startFire(){
+  fcv.style.display='block';fpts=[];fstart=performance.now();
+  requestAnimationFrame(fireFrame);
+}
+function spawnFire(now){
+  const age=now-fstart,FD=2800;
+  const k=age<900?(age/900):age<1900?1:Math.max(0,1-(age-1900)/900);
+  for(let i=0;i<Math.floor(k*20);i++){
+    const x=Math.random()*fcv.width,h=6+Math.random()*42;
+    fpts.push({x,y:fcv.height+20,vx:(Math.random()-.5)*3.5,vy:-(4+Math.random()*8)*Math.max(.3,k),sz:24+Math.random()*60,life:1,dec:.006+Math.random()*.012,h,br:50+Math.random()*40,wb:Math.random()*6.28,ws:.035+Math.random()*.085});
+  }
+}
+function fireFrame(now){
+  const age=now-fstart,FD=2800;
+  fcx.clearRect(0,0,fcv.width,fcv.height);
+  if(age<FD)spawnFire(now);
+  for(let i=fpts.length-1;i>=0;i--){
+    const p=fpts[i];
+    p.y+=p.vy;p.x+=p.vx+Math.sin(p.wb)*1.1;p.wb+=p.ws;p.vy*=.984;p.life-=p.dec;p.sz*=.992;
+    if(p.life<=0||p.y<-p.sz){fpts.splice(i,1);continue;}
+    const g=fcx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.sz);
+    g.addColorStop(0,'hsla('+(p.h+40)+',100%,97%,'+(p.life*.95)+')');
+    g.addColorStop(.25,'hsla('+(p.h+22)+',100%,'+p.br+'%,'+(p.life*.85)+')');
+    g.addColorStop(.6,'hsla('+p.h+',90%,28%,'+(p.life*.5)+')');
+    g.addColorStop(1,'hsla('+(p.h-15)+',80%,8%,0)');
+    fcx.beginPath();fcx.ellipse(p.x,p.y,p.sz*.5,p.sz,0,0,Math.PI*2);fcx.fillStyle=g;fcx.fill();
+  }
+  if(age<FD||fpts.length>0)requestAnimationFrame(fireFrame);
+  else{fcx.clearRect(0,0,fcv.width,fcv.height);fcv.style.display='none';openCard();}
+}
+
+// CONFETTI
+const ccv=document.getElementById('confettiCanvas'),ccx=ccv.getContext('2d');
+let cpts=[];
+function resizeC(){ccv.width=window.innerWidth;ccv.height=window.innerHeight;}
+resizeC();window.addEventListener('resize',resizeC);
+function startConfetti(onDone){
+  ccv.style.display='block';cpts=[];
+  const colors=['#f0abfc','#c084fc','#fbbf24','#34d399','#60a5fa','#f87171','#fff'];
+  for(let i=0;i<180;i++){
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    cpts.push({x:Math.random()*ccv.width,y:-20-Math.random()*200,vx:(Math.random()-.5)*5,vy:2+Math.random()*5,rot:Math.random()*360,vrot:(Math.random()-.5)*8,w:6+Math.random()*10,h:3+Math.random()*6,c,life:1,dec:.004+Math.random()*.006,shape:Math.random()>.5?'rect':'circle'});
+  }
+  requestAnimationFrame(t=>confFrame(t,onDone));
+}
+function confFrame(now,onDone){
+  ccx.clearRect(0,0,ccv.width,ccv.height);
+  let alive=0;
+  for(let i=cpts.length-1;i>=0;i--){
+    const p=cpts[i];
+    p.y+=p.vy;p.x+=p.vx+Math.sin(p.rot*.05)*.8;p.rot+=p.vrot;p.vy+=.06;p.life-=p.dec;
+    if(p.life<=0||p.y>ccv.height+20)continue;
+    alive++;
+    ccx.save();ccx.globalAlpha=p.life;ccx.translate(p.x,p.y);ccx.rotate(p.rot*Math.PI/180);ccx.fillStyle=p.c;
+    if(p.shape==='circle'){ccx.beginPath();ccx.arc(0,0,p.w/2,0,Math.PI*2);ccx.fill();}
+    else ccx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    ccx.restore();
+  }
+  if(alive>0)requestAnimationFrame(t=>confFrame(t,onDone));
+  else{ccx.clearRect(0,0,ccv.width,ccv.height);ccv.style.display='none';if(onDone)onDone();}
+}
+
+// SPARKLE
+function startSparkle(hue,onDone){
+  fcv.style.display='block';fpts=[];fstart=performance.now();
+  const FDS=1800;
+  function spFrame(now){
+    const age=now-fstart;
+    fcx.clearRect(0,0,fcv.width,fcv.height);
+    if(age<FDS){
+      const k=age<600?(age/600):Math.max(0,1-(age-600)/1200);
+      for(let i=0;i<Math.floor(k*12);i++){
+        fpts.push({x:Math.random()*fcv.width,y:Math.random()*fcv.height,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,sz:10+Math.random()*30,life:1,dec:.02+Math.random()*.025,h:hue,br:70,wb:0,ws:0});
+      }
+    }
+    for(let i=fpts.length-1;i>=0;i--){
+      const p=fpts[i];
+      p.x+=p.vx;p.y+=p.vy;p.life-=p.dec;p.sz*=.96;
+      if(p.life<=0){fpts.splice(i,1);continue;}
+      const g=fcx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.sz);
+      g.addColorStop(0,'hsla('+p.h+',100%,95%,'+(p.life*.9)+')');
+      g.addColorStop(.5,'hsla('+p.h+',90%,60%,'+(p.life*.6)+')');
+      g.addColorStop(1,'hsla('+p.h+',80%,30%,0)');
+      fcx.beginPath();fcx.arc(p.x,p.y,p.sz,0,Math.PI*2);fcx.fillStyle=g;fcx.fill();
+    }
+    if(age<FDS||fpts.length>0)requestAnimationFrame(spFrame);
+    else{fcx.clearRect(0,0,fcv.width,fcv.height);fcv.style.display='none';if(onDone)onDone();}
+  }
+  requestAnimationFrame(spFrame);
+}
+
+function openCard(){
+  const c=G.cat;
+  const txt=getRandom(c);
+  document.getElementById('cico').textContent=ico[c];
+  const badge=document.getElementById('cbadge');
+  badge.textContent=nm[c];badge.className='c-badge '+c;
+  const box=document.getElementById('cbox');
+  box.className='c-box '+c;
+  document.getElementById('ctxt').textContent=txt;
+  document.getElementById('sCard').className='scr on card-bg-'+c;
+  const ar=document.getElementById('abrow');
+  const nb=document.getElementById('nxtbtn');
+  const btnD=document.getElementById('btnDone');
+  const btnF=document.getElementById('btnFail');
+  if(c==='ch'){btnD.textContent='✅ نفّذ (+3)';btnF.textContent='❌ رفض (-1)';ar.style.display='flex';nb.style.display='none';}
+  else if(c==='qu'){btnD.textContent='✅ أجاب (+3)';btnF.textContent='❌ لم يجاوب (-1)';ar.style.display='flex';nb.style.display='none';}
+  else if(c==='sr'){btnD.textContent='💎 صارح (+3)';btnF.textContent='🤐 لم يصارح (-1)';ar.style.display='flex';nb.style.display='none';}
+  else if(c==='ru'){btnD.textContent='👗 اقتلع (+3)';btnF.textContent='❌ رفض (-1)';ar.style.display='flex';nb.style.display='none';}
+  else if(c==='sk'){if(G.turn===1)G.s1++;else G.s2++;ar.style.display='none';nb.style.display='block';}
+  show('sCard');
+}
+
+function done(){
+  if(G.turn===1)G.s1+=3;else G.s2+=3;
+  document.getElementById('abrow').style.display='none';
+  document.getElementById('nxtbtn').style.display='none';
+  startConfetti(()=>next());
+}
+function fail(){
+  if(G.turn===1)G.s1=Math.max(0,G.s1-1);else G.s2=Math.max(0,G.s2-1);
+  document.getElementById('abrow').style.display='none';
+  document.getElementById('nxtbtn').style.display='none';
+  startSparkle(0,()=>next());
+}
+function next(){
+  if(G.turn===2){G.round++;if(G.round>G.total){result();return;}G.turn=1;}
+  else G.turn=2;
+  refresh();show('sGame');
+}
+function result(){
+  const w=G.s1>=G.s2?G.p1:G.p2;
+  document.getElementById('wn').textContent=w;
+  document.getElementById('pz').textContent='🎁 الجائزة: '+G.prize;
+  const w1=G.s1>=G.s2;
+  document.getElementById('frow').innerHTML=
+    '<div class="fsc '+(w1?'w':'')+'"><div class="sn">'+G.p1+'</div><div class="sv">'+G.s1+'</div>'+(w1?'<div style="font-size:12px;color:#c084fc">🏆</div>':'')+'</div>'+
+    '<div class="fsc '+(!w1?'w':'')+'"><div class="sn">'+G.p2+'</div><div class="sv">'+G.s2+'</div>'+(!w1?'<div style="font-size:12px;color:#c084fc">🏆</div>':'')+'</div>';
+  show('sResult');
+  startConfetti(null);
+}
+
+// ===== EDITOR =====
+let eCat='ch', eLv=1;
+function setEcat(c,el){eCat=c;document.querySelectorAll('.etab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderList();}
+function setElv(l,el){eLv=l;document.querySelectorAll('.elvbtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderList();}
+
+function renderList(){
+  const list=document.getElementById('cardList');
+  const pool=CARDS[eLv][eCat];
+  if(!pool||pool.length===0){list.innerHTML='<div style="color:rgba(255,255,255,.4);text-align:center;padding:20px;">لا توجد بطاقات في هذه الفئة</div>';return;}
+  list.innerHTML=pool.map((txt,i)=>`
+    <div class="card-item">
+      <div class="card-item-txt">${txt}</div>
+      <button class="del-btn" onclick="delCard(${i})">🗑️ حذف</button>
+    </div>
+  `).join('');
+}
+
+function delCard(i){
+  CARDS[eLv][eCat].splice(i,1);
+  renderList();
+}
+
+function addCard(){
+  const inp=document.getElementById('newCard');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  CARDS[eLv][eCat].push(txt);
+  inp.value='';
+  renderList();
+}
+
+// Init editor on open
+document.getElementById('sEdit').addEventListener('transitionend',renderList);
+const origShow=show;
+window.show=function(id){
+  origShow(id);
+  if(id==='sEdit')renderList();
+};
+// Call renderList once at start
+renderList();
+
+
+
+
+/* ===== PWA SETUP ===== */
+(function(){
+  // Create SVG icon as base64
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <defs>
+      <radialGradient id="bg" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#3b0764"/>
+        <stop offset="100%" stop-color="#0d0520"/>
+      </radialGradient>
+    </defs>
+    <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+    <text x="256" y="300" font-size="260" text-anchor="middle">💫</text>
+    <text x="256" y="420" font-size="68" text-anchor="middle" fill="#c084fc" font-family="Arial" font-weight="bold">أزواج</text>
+  </svg>`;
+  const iconBlob = new Blob([svg], {type:'image/svg+xml'});
+  const iconUrl = URL.createObjectURL(iconBlob);
+
+  // Set apple touch icon
+  const appleIcon = document.getElementById('appleIcon');
+  if(appleIcon) appleIcon.href = iconUrl;
+
+  // Create manifest
+  const manifest = {
+    name: "لعبة الأزواج 💫",
+    short_name: "أزواج",
+    description: "لعبة تجديد وحميمية بين الأزواج",
+    start_url: "./",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#0d0520",
+    theme_color: "#0d0520",
+    lang: "ar",
+    dir: "rtl",
+    icons: [
+      { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+      { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  const manifestUrl = URL.createObjectURL(manifestBlob);
+  const manifestLink = document.getElementById('manifestLink');
+  if(manifestLink) manifestLink.href = manifestUrl;
+
+  // Register service worker for offline use
+  if('serviceWorker' in navigator){
+    const swCode = `
+      const CACHE = 'couples-game-v1';
+      self.addEventListener('install', e => {
+        self.skipWaiting();
+      });
+      self.addEventListener('fetch', e => {
+        e.respondWith(
+          caches.match(e.request).then(r => r || fetch(e.request).catch(() => new Response('', {status:200})))
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], {type:'application/javascript'});
+    const swUrl = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl).catch(()=>{});
+  }
+
+  // Show install prompt banner
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBanner();
+  });
+
+  function showInstallBanner(){
+    const banner = document.createElement('div');
+    banner.id = 'installBanner';
+    banner.style.cssText = `
+      position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+      background:linear-gradient(135deg,#7c3aed,#c026d3);
+      color:#fff;padding:12px 20px;border-radius:14px;
+      font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;
+      z-index:9999;cursor:pointer;display:flex;align-items:center;gap:8px;
+      box-shadow:0 8px 28px rgba(124,58,237,.6);white-space:nowrap;
+    `;
+    banner.innerHTML = '📲 اضغط لتثبيت التطبيق على هاتفك';
+    banner.onclick = async () => {
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        const {outcome} = await deferredPrompt.userChoice;
+        if(outcome==='accepted') banner.remove();
+        deferredPrompt = null;
+      }
+    };
+    document.body.appendChild(banner);
+    setTimeout(()=>{ if(banner.parentNode) banner.remove(); }, 8000);
+  }
+})();
+
+</script>
+</body>
+</html>
